@@ -12,11 +12,11 @@
 | **Data** | 2026-12-18 |
 | **Versao em producao** | **Ordemilk Tech V86** (blindagem `/api/gemini` + correcoes de auditoria em 2026-12-18) |
 | **Commit publicado** | Ordemilk Tech V86 (`om2026`, icone `❄OM` 512x512, cruzamento `Sup.Aque + Sub.Res`, backend seguro `/api/gemini`, fallback 403/local, motor `Sup.Aque`/`Sub.Res`) |
-| **Endereco** | https://friotech-ai.vercel.app (conta `marlonkuhn123@gmail.com` / projeto `ordemilk-app`) e https://ordemilk.vercel.app (GitHub `marlonkuhn123-ops/marlon-ordemilk-app`) |
+| **Endereco** | https://ordemilk.vercel.app (exclusivo oficial — conta `marlon.kuhn@ordemilk.com.br`, deploy automatico pelo GitHub `main`) |
 | **Repositorio / branch** | `marlonkuhn123-ops/marlon-ordemilk-app` / `main` |
 | **Autoteste interno** | **61/61** (59 base + 2 novos testes `Sup.Aque`/`Sub.Res` da Calculadora) |
-| **Verificacao em producao** | Em validacao ao vivo apos deploy seguro `/api/gemini` |
-| **Pendencias abertas** | Conferir se ambos os dominios (`friotech-ai.vercel.app` e `ordemilk.vercel.app`) estao com a nova `GEMINI_API_KEY` |
+| **Verificacao em producao** | Em teste completo ao vivo em https://ordemilk.vercel.app com modelos gratuitos (`gemini-3.8-flash` / `gemini-4-hydrogen` / `gemini-3-flash-preview`) |
+| **Pendencias abertas** | Nenhuma |
 | **Pode editar o app agora?** | Somente com autorizacao explicita do USER |
 
 **Ultima atualizacao (o que mudou na V96) - ERROS OFFLINE, LAUDOS WHATSAPP/PDF E VISUALIZADOR DE ESQUEMAS ELETRICOS (PDF):**
