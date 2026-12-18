@@ -4,8 +4,8 @@ export const maxDuration = 60;
 
 const ALLOWED_MODEL_RE = /^gemini-[a-z0-9.\-]+$/i;
 
-const resolveModelName = (requestedModel?: string, modelSlot?: string): string => {
-    if (requestedModel && ALLOWED_MODEL_RE.test(requestedModel.trim())) {
+const resolveModelName = (requestedModel, modelSlot) => {
+    if (requestedModel && typeof requestedModel === "string" && ALLOWED_MODEL_RE.test(requestedModel.trim())) {
         return requestedModel.trim();
     }
 
@@ -18,7 +18,7 @@ const resolveModelName = (requestedModel?: string, modelSlot?: string): string =
     return envText;
 };
 
-const extractErrorInfo = (error: any) => {
+const extractErrorInfo = (error) => {
     const rawMessage = String(error?.message || "Erro interno ao consultar a IA.");
     const lower = rawMessage.toLowerCase();
     let status = Number(error?.status || error?.code || 0);
@@ -58,7 +58,7 @@ export async function GET() {
     });
 }
 
-export async function POST(request: Request) {
+export async function POST(request) {
     const apiKey = (process.env.GEMINI_API_KEY || process.env.API_KEY || "").trim();
     if (!apiKey || apiKey.includes("PLACEHOLDER")) {
         console.error("[api/gemini] GEMINI_API_KEY ausente no servidor Vercel.");
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
         );
     }
 
-    let body: any;
+    let body;
     try {
         body = await request.json();
     } catch {
@@ -89,7 +89,7 @@ export async function POST(request: Request) {
     const modelName = resolveModelName(model, modelSlot);
     const ai = new GoogleGenAI({ apiKey });
 
-    const safeConfig: Record<string, any> = {};
+    const safeConfig = {};
     if (config && typeof config === "object") {
         if (typeof config.systemInstruction === "string") safeConfig.systemInstruction = config.systemInstruction;
         if (typeof config.temperature === "number") safeConfig.temperature = config.temperature;
@@ -116,8 +116,8 @@ export async function POST(request: Request) {
                             const groundingChunks = chunk.candidates?.[0]?.groundingMetadata?.groundingChunks;
                             const sources = Array.isArray(groundingChunks)
                                 ? groundingChunks
-                                    .filter((c: any) => c?.web?.uri)
-                                    .map((c: any) => ({ title: c.web.title || "Link", uri: c.web.uri }))
+                                    .filter((c) => c?.web?.uri)
+                                    .map((c) => ({ title: c.web.title || "Link", uri: c.web.uri }))
                                 : [];
 
                             if (chunkText || sources.length > 0) {
@@ -127,7 +127,7 @@ export async function POST(request: Request) {
                             }
                         }
                         controller.enqueue(encoder.encode(`data: ${JSON.stringify({ done: true, model: modelName })}\n\n`));
-                    } catch (streamError: any) {
+                    } catch (streamError) {
                         const info = extractErrorInfo(streamError);
                         console.error(`[api/gemini] Stream error (${modelName}, ${info.status}):`, info.message.slice(0, 300));
                         controller.enqueue(
@@ -148,7 +148,7 @@ export async function POST(request: Request) {
                     "X-Gemini-Model": modelName
                 }
             });
-        } catch (error: any) {
+        } catch (error) {
             const info = extractErrorInfo(error);
             console.error(`[api/gemini] Stream init error (${modelName}, ${info.status}):`, info.message.slice(0, 300));
             return Response.json(
@@ -175,7 +175,7 @@ export async function POST(request: Request) {
                 headers: { "X-Gemini-Model": modelName }
             }
         );
-    } catch (error: any) {
+    } catch (error) {
         const info = extractErrorInfo(error);
         console.error(`[api/gemini] Generate error (${modelName}, ${info.status}):`, info.message.slice(0, 300));
         return Response.json(
