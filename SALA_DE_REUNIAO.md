@@ -3211,3 +3211,14 @@ A V83 foi publicada sem autorização explícita do USER. A última autorizaçã
 - **Autorizacao direta do USER:** `sim`, em resposta ao pedido para trocar a senha principal para `om2026`.
 - **Intencao registrada:** alterar somente a senha de acesso principal, invalidar sessoes antigas e atualizar o cache PWA; manter o restante do snapshot Ordemilk V86.
 - **Pode editar o app agora?** SIM.
+## 2026-12-18 - CODEX - RENOMEACAO AUTORIZADA DO PROJETO VERCEL PARA ORDEMILK
+
+- **Pedido do USER:** mudar o endereco gerado pelo deploy FrioTech para o original Ordemilk.
+- **Intencao registrada:** renomear o projeto Vercel `friotech-ai` para `ordemilk-app`, preservando o dominio `ordemilk.vercel.app` e o codigo V86.
+- **Pode editar a configuracao de deploy agora?** SIM.
+## 2026-12-18 - CODEX - PROJETO VERCEL RENOMEADO PARA ORDEMILK-APP
+
+- **Alteracao executada:** projeto Vercel `friotech-ai` renomeado para `ordemilk-app`.
+- **Deploy:** producao concluida e pronta; novo identificador gerado sob `ordemilk-...vercel.app`.
+- **Dominio canonico conferido:** `https://ordemilk.vercel.app` responde HTTP 200 com titulo `Ordemilk Tech`.
+- **Observacao:** URLs antigas `friotech-...vercel.app` sao imutaveis por implantacao e nao sao o endereco oficial; usar `ordemilk.vercel.app`.
