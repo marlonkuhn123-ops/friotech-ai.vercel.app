@@ -1,10 +1,12 @@
-const CACHE_NAME = 'ordemilk-tech-v86-om2026';
+const CACHE_NAME = 'ordemilk-tech-v86-om-official-1';
 const ASSETS = [
     '/',
     '/index.html',
     '/index.js',
     '/manifest.json',
-    '/icon.svg'
+    '/icon.svg',
+    '/icon-192.png',
+    '/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {

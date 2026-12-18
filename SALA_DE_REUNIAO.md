@@ -3227,3 +3227,8 @@ A V83 foi publicada sem autorização explícita do USER. A última autorizaçã
 - **Pedido do USER:** restaurar o icone original usado ao salvar o app no celular e no computador.
 - **Intencao registrada:** manter o desenho original `OM APP` da V86 e invalidar o cache FrioTech no manifesto, favicon e icone Apple.
 - **Pode editar o app agora?** SIM.
+## 2026-12-18 - CODEX - ICONE OFICIAL APROVADO PELO USER
+
+- **Autorizacao direta do USER:** "pode ser essa", aprovando a arte gerada para o icone.
+- **Intencao registrada:** instalar a arte aprovada em PNG 192x192 e 512x512 para PWA, favicon e atalhos de celular/computador.
+- **Pode editar o app agora?** SIM.
