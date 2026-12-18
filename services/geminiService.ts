@@ -174,6 +174,9 @@ const isModelAvailabilityError = (error: any) => {
   return (
     message.includes("403") ||
     message.includes("404") ||
+    message.includes("503") ||
+    message.includes("unavailable") ||
+    message.includes("high demand") ||
     message.includes("permission_denied") ||
     message.includes("permission denied") ||
     message.includes("access_denied") ||

@@ -15,7 +15,7 @@
 | **Endereco** | https://ordemilk.vercel.app (exclusivo oficial — conta `marlon.kuhn@ordemilk.com.br`, deploy automatico pelo GitHub `main`) |
 | **Repositorio / branch** | `marlonkuhn123-ops/marlon-ordemilk-app` / `main` |
 | **Autoteste interno** | **61/61** (59 base + 2 novos testes `Sup.Aque`/`Sub.Res` da Calculadora) |
-| **Verificacao em producao** | Em teste completo ao vivo em https://ordemilk.vercel.app com modelos gratuitos (`gemini-3.8-flash` / `gemini-4-hydrogen` / `gemini-3-flash-preview`) |
+| **Verificacao em producao** | Em teste completo ao vivo em https://ordemilk.vercel.app com modelos gratuitos mais estaveis (`gemini-3-flash-preview` / `gemini-helium` / `gemini-2.5-flash`) |
 | **Pendencias abertas** | Nenhuma |
 | **Pode editar o app agora?** | Somente com autorizacao explicita do USER |
 

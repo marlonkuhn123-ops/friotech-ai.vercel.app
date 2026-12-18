@@ -9,9 +9,9 @@ const resolveModelName = (requestedModel, modelSlot) => {
         return requestedModel.trim();
     }
 
-    const envText = process.env.GEMINI_TEXT_MODEL?.trim() || "gemini-3.8-flash";
-    const envSupport = process.env.GEMINI_SUPPORT_MODEL?.trim() || "gemini-4-hydrogen";
-    const envFallback = process.env.GEMINI_SUPPORT_FALLBACK_MODEL?.trim() || "gemini-3-flash-preview";
+    const envText = process.env.GEMINI_TEXT_MODEL?.trim() || "gemini-3-flash-preview";
+    const envSupport = process.env.GEMINI_SUPPORT_MODEL?.trim() || "gemini-helium";
+    const envFallback = process.env.GEMINI_SUPPORT_FALLBACK_MODEL?.trim() || "gemini-2.5-flash";
 
     if (modelSlot === "support") return envSupport;
     if (modelSlot === "support_fallback") return envFallback;
@@ -43,9 +43,9 @@ const extractErrorInfo = (error) => {
 };
 
 export async function GET() {
-    const envText = process.env.GEMINI_TEXT_MODEL?.trim() || "gemini-3.8-flash";
-    const envSupport = process.env.GEMINI_SUPPORT_MODEL?.trim() || "gemini-4-hydrogen";
-    const envFallback = process.env.GEMINI_SUPPORT_FALLBACK_MODEL?.trim() || "gemini-3-flash-preview";
+    const envText = process.env.GEMINI_TEXT_MODEL?.trim() || "gemini-3-flash-preview";
+    const envSupport = process.env.GEMINI_SUPPORT_MODEL?.trim() || "gemini-helium";
+    const envFallback = process.env.GEMINI_SUPPORT_FALLBACK_MODEL?.trim() || "gemini-2.5-flash";
 
     return Response.json({
         ok: true,

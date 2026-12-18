@@ -6,27 +6,27 @@ export const ENV = {
     get GEMINI_TEXT_MODEL(): string {
         try {
             // @ts-ignore
-            return process.env.GEMINI_TEXT_MODEL || "gemini-3.8-flash";
+            return process.env.GEMINI_TEXT_MODEL || "gemini-3-flash-preview";
         } catch (e) {
-            return "gemini-3.8-flash";
+            return "gemini-3-flash-preview";
         }
     },
 
     get GEMINI_SUPPORT_MODEL(): string {
         try {
             // @ts-ignore
-            return process.env.GEMINI_SUPPORT_MODEL || "gemini-4-hydrogen";
+            return process.env.GEMINI_SUPPORT_MODEL || "gemini-helium";
         } catch (e) {
-            return "gemini-4-hydrogen";
+            return "gemini-helium";
         }
     },
 
     get GEMINI_SUPPORT_FALLBACK_MODEL(): string {
         try {
             // @ts-ignore
-            return process.env.GEMINI_SUPPORT_FALLBACK_MODEL || "gemini-3-flash-preview";
+            return process.env.GEMINI_SUPPORT_FALLBACK_MODEL || "gemini-2.5-flash";
         } catch (e) {
-            return "gemini-3-flash-preview";
+            return "gemini-2.5-flash";
         }
     }
 };
