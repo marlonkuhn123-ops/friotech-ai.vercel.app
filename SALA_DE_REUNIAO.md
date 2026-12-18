@@ -3206,3 +3206,8 @@ A V83 foi publicada sem autorização explícita do USER. A última autorizaçã
 - **Projeto Vercel:** `friotech-ai`, com o dominio legado `https://ordemilk.vercel.app` mantido como alias.
 - **Deploy:** producao, status pronto; dominio conferido com HTTP 200, titulo `Ordemilk Tech` e selo `ordemilk-tech-v86`.
 - **Build/lint:** ambos passaram localmente antes do push.
+## 2026-12-18 - CODEX - ALTERACAO AUTORIZADA DA SENHA PRINCIPAL
+
+- **Autorizacao direta do USER:** `sim`, em resposta ao pedido para trocar a senha principal para `om2026`.
+- **Intencao registrada:** alterar somente a senha de acesso principal, invalidar sessoes antigas e atualizar o cache PWA; manter o restante do snapshot Ordemilk V86.
+- **Pode editar o app agora?** SIM.

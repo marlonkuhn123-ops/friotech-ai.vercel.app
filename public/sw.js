@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ordemilk-tech-v86';
+const CACHE_NAME = 'ordemilk-tech-v86-om2026';
 const ASSETS = [
     '/',
     '/index.html',
