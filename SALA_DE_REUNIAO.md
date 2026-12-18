@@ -3222,3 +3222,8 @@ A V83 foi publicada sem autorização explícita do USER. A última autorizaçã
 - **Deploy:** producao concluida e pronta; novo identificador gerado sob `ordemilk-...vercel.app`.
 - **Dominio canonico conferido:** `https://ordemilk.vercel.app` responde HTTP 200 com titulo `Ordemilk Tech`.
 - **Observacao:** URLs antigas `friotech-...vercel.app` sao imutaveis por implantacao e nao sao o endereco oficial; usar `ordemilk.vercel.app`.
+## 2026-12-18 - CODEX - RESTAURACAO AUTORIZADA DO ICONE PWA ORIGINAL
+
+- **Pedido do USER:** restaurar o icone original usado ao salvar o app no celular e no computador.
+- **Intencao registrada:** manter o desenho original `OM APP` da V86 e invalidar o cache FrioTech no manifesto, favicon e icone Apple.
+- **Pode editar o app agora?** SIM.

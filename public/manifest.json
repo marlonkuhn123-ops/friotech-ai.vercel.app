@@ -9,7 +9,7 @@
   "background_color": "#050912",
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "/icon.svg?v=ordemilk-v86",
       "sizes": "192x192 512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
