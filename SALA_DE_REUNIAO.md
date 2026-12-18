@@ -3200,3 +3200,9 @@ A V83 foi publicada sem autorização explícita do USER. A última autorizaçã
 - **Intencao registrada:** restaurar o codigo do app para o snapshot exato V86, com a marca Ordemilk, sem deploy nesta etapa.
 - **Pode editar o app agora?** SIM.
 - **Escopo:** restaurar os arquivos versionados do projeto a partir de `69a3a6a`; manter esta sala atualizada como registro operacional.
+## 2026-12-18 - CODEX - ORDEMILK V86 PUBLICADA EM PRODUCAO
+
+- **Commit publicado:** `0cbf384` (restauracao do codigo V86 a partir de `69a3a6a`).
+- **Projeto Vercel:** `friotech-ai`, com o dominio legado `https://ordemilk.vercel.app` mantido como alias.
+- **Deploy:** producao, status pronto; dominio conferido com HTTP 200, titulo `Ordemilk Tech` e selo `ordemilk-tech-v86`.
+- **Build/lint:** ambos passaram localmente antes do push.
