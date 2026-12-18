@@ -3194,3 +3194,9 @@ A V83 foi publicada sem autorização explícita do USER. A última autorizaçã
 - **Observacao, nao corrigida (cerebro, Lei 7):** na 1a resposta sobre soft-starter a IA chutou "geralmente MT160" para o compressor do tanque de 20 mil; o catalogo diz MT125. Nao afeta o modelo do soft-starter. Fica registrado para o USER decidir se vale ajustar.
 - **Pendente do USER:** apagar ou nao `public/course-slides` e `Tool_7_CourseSlides.tsx` (as 42 imagens ainda abrem por link).
 
+## 2026-12-18 - CODEX - RESTAURACAO AUTORIZADA PARA O SNAPSHOT ORDEMILK V86
+
+- **Autorizacao direta do USER:** "quero esse aqui de volta", referindo-se ao commit `69a3a6a`.
+- **Intencao registrada:** restaurar o codigo do app para o snapshot exato V86, com a marca Ordemilk, sem deploy nesta etapa.
+- **Pode editar o app agora?** SIM.
+- **Escopo:** restaurar os arquivos versionados do projeto a partir de `69a3a6a`; manter esta sala atualizada como registro operacional.

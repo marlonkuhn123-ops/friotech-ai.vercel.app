@@ -3,10 +3,6 @@ import { generateChatResponseStream } from '../services/geminiService';
 import { localSupportService } from '../services/localSupportService';
 import { supportSessionService } from '../services/supportSessionService';
 import {
-    matchSchematicsForSupportMessage,
-    getSchematicViewerUrl
-} from '../data/schematics_catalog';
-import {
     ChatMessage,
     Refrigerant,
     SupportAttachmentMeta,
@@ -43,7 +39,7 @@ const DIAGNOSTIC_FIELD_META = {
     temperature: { icon: 'fa-temperature-half', placeholder: 'Temp. atual do leite' }
 } as const;
 
-const ATTACHMENT_ANALYSIS_MARKER = '[ANEXO_TÉCNICO_FRIOTECH]';
+const ATTACHMENT_ANALYSIS_MARKER = '[ANEXO_TÉCNICO_ORDEMILK]';
 
 type SelectedSupportFile = {
     id: string;
@@ -51,34 +47,12 @@ type SelectedSupportFile = {
     data: string;
     mime: string;
     type: 'image' | 'audio';
-    transcript?: string;
 };
 
 type AttachmentPromptFile = {
     name?: string;
     mime: string;
     type: 'image' | 'audio';
-    transcript?: string;
-};
-
-const normalizeSpokenTechnicalTerms = (raw: string): string => {
-    if (!raw.trim()) return '';
-    return raw
-        .replace(/\b(?:erre|r)\s*404\s*a?\b/gi, 'R-404A')
-        .replace(/\b(?:erre|r)\s*407\s*c?\b/gi, 'R-407C')
-        .replace(/\b(?:erre|r)\s*22\b/gi, 'R-22')
-        .replace(/\bc\s*l\s*p\b/gi, 'CLP')
-        .replace(/\bi\s*h\s*m\b/gi, 'IHM')
-        .replace(/\ba\s*(?:1|um)\s*a\s*(?:2|dois)\b/gi, 'A1/A2')
-        .replace(/\b(?:erre\s*ele|r\s*l)\s*(?:6|meia)\b/gi, 'RL6')
-        .replace(/\b(?:erre\s*ele|r\s*l)\s*18\b/gi, 'RL18')
-        .replace(/\b(?:erre\s*ele|r\s*l)\s*16\b/gi, 'RL16')
-        .replace(/\bsa[ií]da\s*(?:ipsilon|y)\s*e\b/gi, 'saída YE')
-        .replace(/\bsa[ií]da\s*(?:ipsilon|y)\s*c\b/gi, 'saída YC')
-        .replace(/\bsuper\s+aquecimento\b/gi, 'superaquecimento')
-        .replace(/\bsub\s+resfriamento\b/gi, 'sub-resfriamento')
-        .replace(/\b(?:v\s*e\s*t|t\s*x\s*v)\b/gi, 'válvula de expansão')
-        .trim();
 };
 
 const createSupportId = () =>
@@ -138,20 +112,8 @@ const getAttachmentLabel = (file: AttachmentPromptFile, index: number) => {
 const buildAttachmentAnalysisPrompt = (files: AttachmentPromptFile[], text?: string) => {
     const userText = text?.trim();
     const visiblePlaceholder = userText?.startsWith('[');
-    const audioTranscripts = files
-        .filter(f => f.type === 'audio' && f.transcript?.trim())
-        .map(f => f.transcript!.trim())
-        .join(' ');
-    const hasAudio = files.some(f => f.type === 'audio');
-    const hasImage = files.some(f => f.type === 'image');
-
-    const effectiveSpokenOrTyped = [
-        userText && !visiblePlaceholder ? userText : '',
-        audioTranscripts ? `(Transcrição auxiliar do áudio: "${audioTranscripts}")` : ''
-    ].filter(Boolean).join(' ');
-
-    const technicianText = effectiveSpokenOrTyped
-        ? `Relato do técnico: ${effectiveSpokenOrTyped}`
+    const technicianText = userText && !visiblePlaceholder
+        ? `Relato do técnico: ${userText}`
         : 'O técnico enviou anexo(s) para análise técnica.';
 
     return [
@@ -159,26 +121,13 @@ const buildAttachmentAnalysisPrompt = (files: AttachmentPromptFile[], text?: str
         technicianText,
         `Anexos recebidos:\n${files.map(getAttachmentLabel).join('\n')}`,
         '',
-        'Analise os anexos como evidência técnica de campo do FrioTech / Agente AI.',
-        hasAudio
-            ? 'ATENÇÃO ESPECIAL PARA ÁUDIO: Ouça o arquivo de áudio completo com máxima atenção do início ao fim. O técnico está em ambiente de fazenda/sala de resfriamento de leite (pode haver ruído de fundo de compressor ou ordenha). Transcreva mentalmente toda a fala em português brasileiro e interprete corretamente os termos de campo falados: fluidos (R-404A, R-22, R-407C), pressões em PSI/libras (sucção/baixa e descarga/alta), temperaturas em graus, superaquecimento (Sup.Aque), sub-resfriamento (Sub.Res), válvula de expansão, filtro secador, visor de líquido, CLP Panasonic, IHM, controladores Full Gauge/Ageon, contatoras (K1..K4, A1/A2), relés (RL1, RL6, RL16, RL18), saídas do CLP (YE agitador, YC compressor), disjuntor-motor (DM), relé falta de fase (RFF), soft-starter Danfoss MCD 202, bomba CIP e agitador. Se houver som mecânico/elétrico gravado (contatora batendo, compressor roncando/desarmando), considere isso na análise. Responda diretamente ao que o técnico perguntou ou relatou no áudio!'
-            : '',
-        hasImage
-            ? 'Se houver imagem, leia primeiro o que aparece nela: IHM/display, alarme, placa de identificação, borneira, painel, controlador, CLP, contatora, disjuntor-motor, pressostato, sensor, condensador, compressor, evaporador, visor de líquido, gelo, sujeira, vazamento ou qualquer indício visual.'
-            : '',
-        'Se for o primeiro contato do caso, responda com hipótese inicial, duas confirmações objetivas e uma ação segura imediata. Se for continuidade, conecte o anexo ao diagnóstico em andamento e avance sem reiniciar o atendimento. Se o áudio estiver inaudível ou a imagem estiver ruim, avise objetivamente o que faltou.'
-    ].filter(Boolean).join('\n');
+        'Analise os anexos como evidência técnica de campo da Ordemilk.',
+        'Se houver imagem, leia primeiro o que aparece nela: IHM/display, alarme, placa de identificação, borneira, painel, controlador, CLP, contatora, disjuntor-motor, pressostato, sensor, condensador, compressor, evaporador, visor de líquido, gelo, sujeira, vazamento ou qualquer indício visual.',
+        'Se for o primeiro contato do caso, responda com hipótese inicial, duas confirmações objetivas e uma ação segura imediata. Se for continuidade, conecte o anexo ao diagnóstico em andamento e avance sem reiniciar o atendimento. Se a imagem estiver ruim, diga exatamente qual foto nova o técnico deve tirar.'
+    ].join('\n');
 };
 
 const buildAttachmentDisplayText = (files: AttachmentPromptFile[]) => {
-    const audioTranscripts = files
-        .filter(file => file.type === 'audio' && file.transcript?.trim())
-        .map(file => file.transcript!.trim())
-        .join(' ');
-    if (audioTranscripts) {
-        return `🎤 ${audioTranscripts}`;
-    }
-
     const imageCount = files.filter(file => file.type === 'image').length;
     const audioCount = files.filter(file => file.type === 'audio').length;
     const parts = [
@@ -566,33 +515,6 @@ const ChatBubble: React.FC<{
                         </div>
                     )}
 
-                    {isModel && hasText && !msg.isStreaming && !isError && msg.id !== 'welcome' && (() => {
-                        const matchedPdfs = matchSchematicsForSupportMessage(displayText);
-                        if (matchedPdfs.length === 0) return null;
-                        return (
-                            <div className="mt-3 pt-2.5 border-t border-[#24425f]/25 flex flex-col gap-1.5">
-                                <p className="text-[10px] font-black uppercase tracking-wider text-[#073b57]">
-                                    <i className="fa-solid fa-file-pdf text-[#ff6600] mr-1.5"></i>
-                                    Esquema Elétrico Relacionado (PDF):
-                                </p>
-                                <div className="flex flex-wrap gap-1.5">
-                                    {matchedPdfs.map(pdf => (
-                                        <a
-                                            key={pdf.id}
-                                            href={getSchematicViewerUrl(pdf.filename)}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-xl bg-[#18324f] text-[#00d9ff] border border-[#00d9ff]/40 hover:bg-[#1f4066] active:scale-95 transition-all"
-                                        >
-                                            <i className="fa-solid fa-up-right-from-square text-[10px]"></i>
-                                            <span>{pdf.title}</span>
-                                        </a>
-                                    ))}
-                                </div>
-                            </div>
-                        );
-                    })()}
-
                     {isModel && hasText && !msg.isStreaming && ttsSupported && onSpeak && (
                         <button
                             type="button"
@@ -685,15 +607,10 @@ export const Tool_Assistant: React.FC = () => {
     const cameraInputRef = useRef<HTMLInputElement>(null);
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const mediaStreamRef = useRef<MediaStream | null>(null);
-    const speechRecognitionRef = useRef<any>(null);
-    const speechTranscriptRef = useRef<string>('');
     const audioChunksRef = useRef<Blob[]>([]);
     const recordTimerRef = useRef<number | null>(null);
     const shouldSaveRecordingRef = useRef(true);
-    const shouldAutoSendRecordingRef = useRef(false);
-    const sendRecordedAudioDirectRef = useRef<(audioFile: SelectedSupportFile) => void>(() => {});
     const [isRecording, setIsRecording] = useState(false);
-    const [liveTranscript, setLiveTranscript] = useState('');
     const [recordSeconds, setRecordSeconds] = useState(0);
     const wasDiagnosticContextCompleteRef = useRef(isDiagnosticContextComplete(restoredSnapshot?.diagnosticContext));
     const diagnosticPanelRef = useRef<HTMLDivElement | null>(null);
@@ -864,31 +781,6 @@ export const Tool_Assistant: React.FC = () => {
             }
         }
 
-        // Remove DC offset e aplica normalizacao automatica de ganho (Peak Normalization)
-        // para que audios falados baixo ou longe do celular cheguem nitidos e altos para a IA
-        if (length > 0) {
-            let sum = 0;
-            for (let index = 0; index < length; index += 1) {
-                sum += mono[index];
-            }
-            const dcOffset = sum / length;
-
-            let maxPeak = 0;
-            for (let index = 0; index < length; index += 1) {
-                mono[index] -= dcOffset;
-                const abs = Math.abs(mono[index]);
-                if (abs > maxPeak) maxPeak = abs;
-            }
-
-            if (maxPeak > 0.015 && maxPeak < 0.88) {
-                const targetGain = Math.min(4.5, 0.90 / maxPeak);
-                for (let index = 0; index < length; index += 1) {
-                    const boosted = mono[index] * targetGain;
-                    mono[index] = Math.abs(boosted) > 0.95 ? Math.tanh(boosted) : boosted;
-                }
-            }
-        }
-
         const buffer = new ArrayBuffer(44 + length * 2);
         const view = new DataView(buffer);
         const writeString = (offset: number, value: string) => {
@@ -927,15 +819,6 @@ export const Tool_Assistant: React.FC = () => {
             recordTimerRef.current = null;
         }
 
-        if (speechRecognitionRef.current) {
-            try {
-                speechRecognitionRef.current.stop();
-            } catch (e) {
-                // ignore stop error
-            }
-            speechRecognitionRef.current = null;
-        }
-
         mediaStreamRef.current?.getTracks().forEach(track => track.stop());
         mediaStreamRef.current = null;
         mediaRecorderRef.current = null;
@@ -945,9 +828,8 @@ export const Tool_Assistant: React.FC = () => {
         cleanupRecording();
     }, [cleanupRecording]);
 
-    const stopRecording = (shouldSave: boolean, autoSend = false) => {
+    const stopRecording = (shouldSave: boolean) => {
         shouldSaveRecordingRef.current = shouldSave;
-        shouldAutoSendRecordingRef.current = shouldSave && autoSend;
         setIsRecording(false);
 
         if (recordTimerRef.current !== null) {
@@ -955,23 +837,8 @@ export const Tool_Assistant: React.FC = () => {
             recordTimerRef.current = null;
         }
 
-        if (speechRecognitionRef.current) {
-            try {
-                speechRecognitionRef.current.stop();
-            } catch (e) {
-                // ignore
-            }
-        }
-
         const recorder = mediaRecorderRef.current;
         if (recorder && recorder.state !== 'inactive') {
-            try {
-                if (typeof recorder.requestData === 'function') {
-                    recorder.requestData();
-                }
-            } catch (e) {
-                // ignore requestData error
-            }
             recorder.stop();
             return;
         }
@@ -992,19 +859,7 @@ export const Tool_Assistant: React.FC = () => {
         }
 
         try {
-            let stream: MediaStream;
-            try {
-                stream = await navigator.mediaDevices.getUserMedia({
-                    audio: {
-                        echoCancellation: true,
-                        noiseSuppression: true,
-                        autoGainControl: true,
-                        channelCount: 1
-                    }
-                });
-            } catch {
-                stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            }
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
             // Identifica o melhor formato de gravação suportado pelo dispositivo/navegador
             let options: MediaRecorderOptions = {};
@@ -1018,51 +873,15 @@ export const Tool_Assistant: React.FC = () => {
                 ];
                 const supportedMime = preferredMimes.find(mime => MediaRecorder.isTypeSupported(mime));
                 if (supportedMime) {
-                    options = { mimeType: supportedMime, audioBitsPerSecond: 128000 };
+                    options = { mimeType: supportedMime };
                 }
             }
 
-            let recorder: MediaRecorder;
-            try {
-                recorder = new MediaRecorder(stream, options);
-            } catch {
-                recorder = new MediaRecorder(stream);
-            }
+            const recorder = new MediaRecorder(stream, options);
             mediaStreamRef.current = stream;
             mediaRecorderRef.current = recorder;
             audioChunksRef.current = [];
-            speechTranscriptRef.current = '';
-            setLiveTranscript('');
             shouldSaveRecordingRef.current = true;
-            shouldAutoSendRecordingRef.current = false;
-
-            // Transcrição auxiliar em paralelo (quando suportada pelo navegador) para reforçar
-            // os motores determinísticos locais sem interferir no áudio real enviado ao Gemini
-            try {
-                const SpeechRecognitionClass =
-                    (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-                if (SpeechRecognitionClass) {
-                    const recognition = new SpeechRecognitionClass();
-                    recognition.lang = 'pt-BR';
-                    recognition.continuous = true;
-                    recognition.interimResults = true;
-                    recognition.onresult = (event: any) => {
-                        const pieces: string[] = [];
-                        for (let i = 0; i < event.results.length; i += 1) {
-                            const piece = event.results[i]?.[0]?.transcript;
-                            if (piece) pieces.push(piece.trim());
-                        }
-                        const normalized = normalizeSpokenTechnicalTerms(pieces.join(' '));
-                        speechTranscriptRef.current = normalized;
-                        setLiveTranscript(normalized);
-                    };
-                    recognition.onerror = () => undefined;
-                    recognition.start();
-                    speechRecognitionRef.current = recognition;
-                }
-            } catch {
-                // Ignora caso o navegador não permita SpeechRecognition simultâneo
-            }
 
             recorder.ondataavailable = (event) => {
                 if (event.data?.size) audioChunksRef.current.push(event.data);
@@ -1082,7 +901,7 @@ export const Tool_Assistant: React.FC = () => {
                     let finalMime: string = recordedMime;
                     let finalExt: string = recordedMime.includes('mp4') || recordedMime.includes('aac') ? 'm4a' : 'webm';
 
-                    // Tenta converter para WAV normalizado se AudioContext estiver disponível
+                    // Tenta converter para WAV se AudioContext estiver disponível e suportar decodificação
                     const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
                     if (AudioContextClass) {
                         try {
@@ -1094,10 +913,10 @@ export const Tool_Assistant: React.FC = () => {
                             finalExt = 'wav';
                         } catch (decodeErr) {
                             console.warn('[Tool_1_Assistant] Conversão WAV indisponível no dispositivo, usando áudio nativo:', decodeErr);
+                            // Mantém o áudio gravado nativamente
                         }
                     }
 
-                    const capturedTranscript = normalizeSpokenTechnicalTerms(speechTranscriptRef.current);
                     const reader = new FileReader();
                     reader.onloadend = () => {
                         const audioFile: SelectedSupportFile = {
@@ -1105,16 +924,10 @@ export const Tool_Assistant: React.FC = () => {
                             name: `audio-campo-${new Date().toISOString().replace(/[:.]/g, '-')}.${finalExt}`,
                             data: reader.result as string,
                             mime: finalMime,
-                            type: 'audio',
-                            transcript: capturedTranscript || undefined
+                            type: 'audio'
                         };
-                        if (shouldAutoSendRecordingRef.current) {
-                            shouldAutoSendRecordingRef.current = false;
-                            sendRecordedAudioDirectRef.current(audioFile);
-                        } else {
-                            setSelectedFiles(prev => [...prev, audioFile]);
-                            setPendingAttachmentMeta(prev => [...prev, ...buildAttachmentMeta([audioFile])]);
-                        }
+                        setSelectedFiles(prev => [...prev, audioFile]);
+                        setPendingAttachmentMeta(prev => [...prev, ...buildAttachmentMeta([audioFile])]);
                     };
                     reader.onerror = () => showSupportAlert('Não consegui anexar o áudio gravado. Tente novamente.');
                     reader.readAsDataURL(finalAudioBlob);
@@ -1126,7 +939,7 @@ export const Tool_Assistant: React.FC = () => {
                 }
             };
 
-            recorder.start(250);
+            recorder.start();
             setRecordSeconds(0);
             setIsRecording(true);
             recordTimerRef.current = window.setInterval(() => {
@@ -1262,15 +1075,12 @@ export const Tool_Assistant: React.FC = () => {
     // Mantem os callbacks estáveis apontando para as funções atuais desta renderização.
     retryMessageRef.current = retryMessage;
     sendQuickReplyRef.current = (text: string) => { void sendMessage(text); };
-    sendRecordedAudioDirectRef.current = (audioFile: SelectedSupportFile) => {
-        void sendMessage(undefined, [...selectedFiles, audioFile]);
-    };
 
-    const sendMessage = async (overrideText?: string, customFiles?: SelectedSupportFile[]) => {
+    const sendMessage = async (overrideText?: string) => {
         if (isLoadingChat) return;
 
         let textToSend = (overrideText ?? input).trim();
-        const filesToSend = customFiles ? [...customFiles] : (overrideText ? [] : [...selectedFiles]);
+        const filesToSend = overrideText ? [] : [...selectedFiles];
 
         if (!textToSend && filesToSend.length > 0) {
             textToSend = buildAttachmentDisplayText(filesToSend);
@@ -1541,46 +1351,27 @@ export const Tool_Assistant: React.FC = () => {
                 <div className="mt-auto pt-2 pb-1">
                     <div className="p-2 rounded-[18px] bg-[#c8d1dc]/65 backdrop-blur-xl border border-[#18324f] shadow-[0_12px_24px_rgba(45,63,85,0.24)]">
                         {isRecording ? (
-                            <div className="flex flex-col gap-1.5">
-                                {liveTranscript && (
-                                    <div className="px-2.5 py-1 rounded-lg bg-[#18324f]/85 border border-[#00d9ff]/30 text-[11px] text-[#d9f6ff] truncate">
-                                        <i className="fa-solid fa-ear-listen text-[#00d9ff] mr-1.5 text-[10px]"></i>
-                                        {liveTranscript}
-                                    </div>
-                                )}
-                                <div className="flex gap-1.5 items-center">
-                                    <div className="flex-1 min-w-0 h-11 rounded-xl px-3 bg-red-500/15 border border-red-500/45 text-red-100 flex items-center gap-2">
-                                        <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shrink-0"></span>
-                                        <span className="text-[11.5px] font-black uppercase tracking-[0.1em] truncate">
-                                            Gravando {formatRecordTime(recordSeconds)}
-                                        </span>
-                                    </div>
-                                    <button
-                                        onClick={() => stopRecording(false, false)}
-                                        className="w-10 h-11 rounded-xl bg-[#24354a] border border-[#2f4a67] text-white flex items-center justify-center shrink-0 active:scale-95"
-                                        title="Cancelar gravação"
-                                        aria-label="Cancelar gravação"
-                                    >
-                                        <i className="fa-solid fa-trash-can text-[13px] text-red-300"></i>
-                                    </button>
-                                    <button
-                                        onClick={() => stopRecording(true, false)}
-                                        className="w-10 h-11 rounded-xl bg-[#24354a] border border-[#06c8f6]/50 text-[#00d9ff] flex items-center justify-center shrink-0 active:scale-95"
-                                        title="Apenas anexar áudio (para juntar com foto)"
-                                        aria-label="Anexar áudio gravado"
-                                    >
-                                        <i className="fa-solid fa-paperclip text-[13px]"></i>
-                                    </button>
-                                    <button
-                                        onClick={() => stopRecording(true, true)}
-                                        className="px-3.5 h-11 rounded-xl bg-[#ff6b16] text-white font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-lg shadow-[#9c4b20]/40 shrink-0 active:scale-95 hover:bg-[#ff7f2e]"
-                                        title="Parar e enviar áudio agora"
-                                        aria-label="Enviar áudio agora"
-                                    >
-                                        <span>Enviar</span>
-                                        <i className="fa-solid fa-paper-plane text-[12px]"></i>
-                                    </button>
+                            <div className="flex gap-2 items-center">
+                                <div className="flex-1 min-w-0 h-11 rounded-xl px-3 bg-red-500/10 border border-red-500/40 text-red-100 flex items-center gap-2">
+                                    <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shrink-0"></span>
+                                    <span className="text-[12px] font-black uppercase tracking-[0.12em] truncate">
+                                        Gravando {formatRecordTime(recordSeconds)}
+                                    </span>
                                 </div>
+                                <button
+                                    onClick={() => stopRecording(false)}
+                                    className="w-11 h-11 rounded-xl bg-[#24354a] border border-[#2f4a67] text-white flex items-center justify-center shrink-0 active:scale-95"
+                                    aria-label="Cancelar gravação"
+                                >
+                                    <i className="fa-solid fa-xmark text-[15px]"></i>
+                                </button>
+                                <button
+                                    onClick={() => stopRecording(true)}
+                                    className="w-11 h-11 rounded-xl bg-[#06c8f6] border border-[#29dcff] text-white flex items-center justify-center shrink-0 active:scale-95"
+                                    aria-label="Anexar áudio gravado"
+                                >
+                                    <i className="fa-solid fa-check text-[15px]"></i>
+                                </button>
                             </div>
                         ) : (
                             <div className="flex gap-1.5 items-center">

@@ -49,7 +49,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, installPrompt
         }
 
         if (inputPass === APP_ACCESS_PASSWORD) {
-            onLogin({ name: inputName, company: 'FrioTech' });
+            onLogin({ name: inputName, company: 'Ordemilk' });
             return;
         }
 
@@ -140,14 +140,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, installPrompt
                             <i className="fa-solid fa-shield-halved text-3xl text-[#E8EAF6]/60"></i>
                         </div>
                     </div>
-                    <div className="bg-[#1e293b] border border-[#00d9ff]/40 px-5 py-2.5 rounded-xl mb-4 shadow-[0_0_25px_rgba(0,217,255,0.25)] flex items-center justify-center gap-2">
-                        <span className="font-inter font-black tracking-tight text-2xl text-white">Frio<span className="text-[#00d9ff]">Tech</span></span>
-                        <span className="text-xl">❄</span>
+                    <div className="bg-white px-4 py-2 rounded-lg mb-4 shadow-lg">
+                        <span className="font-inter font-black italic text-2xl tracking-tighter text-black">ORDEMILK</span>
                     </div>
 
                     <div className="flex flex-col items-center">
                         <h1 className="flex items-baseline gap-2 mb-1">
-                            <span className="font-inter font-black tracking-wider text-xl leading-none text-[#00d9ff]">AGENTE AI <span className="text-white/60 text-sm">V96</span></span>
+                            <span className="font-inter font-black italic text-2xl tracking-tighter leading-none text-[#ce1126]">TECH V86</span>
                         </h1>
                         <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.3em] text-[#E8EAF6]/60">{'Terminal T\u00e9cnico Privado'}</p>
                     </div>
@@ -201,7 +200,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, installPrompt
                 </Card>
 
                 <div className="mt-8 text-center opacity-20">
-                    <p className="text-[9px] font-mono text-gray-600 tracking-widest uppercase">{'FrioTech AI Platform \u00a9 2026'}</p>
+                    <p className="text-[9px] font-mono text-gray-600 tracking-widest uppercase">{'Ordemilk Engineering \u00a9 2026'}</p>
                 </div>
             </div>
 

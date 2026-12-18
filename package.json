@@ -1,7 +1,7 @@
 {
-  "name": "friotech-agente-ai",
+  "name": "ordemilk-tech-assist",
   "version": "1.0.0",
-  "description": "Assistente técnico especializado FrioTech / Agente AI para resfriadores de leite.",
+  "description": "Assistente técnico especializado para resfriadores de leite Ordemilk.",
   "main": "dist/index.js",
   "scripts": {
     "build": "node esbuild.config.js",
@@ -10,14 +10,14 @@
     "start": "npm run build && node inject-key.js && serve -s dist -l 3000"
   },
   "keywords": [
-    "FrioTech",
+    "Ordemilk",
     "Tech Assist",
     "Gemini",
     "AI",
     "React",
     "TypeScript"
   ],
-  "author": "FrioTech AI Platform",
+  "author": "Ordemilk Engineering",
   "license": "ISC",
   "dependencies": {
     "@google/genai": "^1.40.0",

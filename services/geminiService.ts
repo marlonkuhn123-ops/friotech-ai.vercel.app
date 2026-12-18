@@ -17,7 +17,7 @@ import { normalizeSupportFieldTerminology } from "./localSupportService";
 const DEFAULT_TEXT_MODEL = ENV.GEMINI_TEXT_MODEL;
 const SUPPORT_PRIMARY_MODEL = ENV.GEMINI_SUPPORT_MODEL;
 const SUPPORT_FALLBACK_MODEL = ENV.GEMINI_SUPPORT_FALLBACK_MODEL;
-const ATTACHMENT_ANALYSIS_MARKER = "[ANEXO_TÉCNICO_FRIOTECH]";
+const ATTACHMENT_ANALYSIS_MARKER = "[ANEXO_TÉCNICO_ORDEMILK]";
 const EMPTY_RESPONSE_ERROR = "EMPTY_SUPPORT_RESPONSE";
 
 const SUPPORT_FIELD_BRAIN_PACK = `
@@ -48,7 +48,7 @@ const SUPPORT_ELECTRICAL_FIELD_BRAIN_PACK = `
 `;
 
 const SUPPORT_REFRIGERATION_SYSTEM_PROMPT_BASE = `
-VOCÊ É UM ENGENHEIRO ESPECIALISTA EM REFRIGERAÇÃO INDUSTRIAL DA FRIOTECH AI PARA RESFRIADORES DE LEITE.
+VOCÊ É UM ENGENHEIRO ESPECIALISTA EM REFRIGERAÇÃO INDUSTRIAL ORDEMILK PARA RESFRIADORES DE LEITE.
 
 SUA MISSÃO NO MODO REF:
 Diagnosticar falhas do ciclo frigorífico de tanques de leite com ligação real ao técnico de campo.
@@ -100,7 +100,7 @@ const handleApiError = (error: any) => {
 
   // Creditos da API esgotados (faturamento) — diferente de limite de uso momentaneo
   if (lower.includes('prepayment credits are depleted') || lower.includes('billing') || lower.includes('credits')) {
-    return "💳 IA TEMPORARIAMENTE INDISPONÍVEL: créditos da API esgotados. Avise o suporte FrioTech AI. Posso responder pelo modo de consulta local enquanto isso.";
+    return "💳 IA TEMPORARIAMENTE INDISPONÍVEL: créditos da API esgotados. Avise a engenharia Ordemilk. Posso responder pelo modo de consulta local enquanto isso.";
   }
 
   // Limite de uso momentaneo / cota
@@ -147,13 +147,8 @@ export const needsElectricalContext = (userPrompt: string) => {
   return ELECTRICAL_CONTEXT_KEYWORDS.some(k => upper.includes(k));
 };
 
-const hasAudioAttachmentInPrompt = (userPrompt: string) =>
-  userPrompt.includes(ATTACHMENT_ANALYSIS_MARKER) && /\baudio\b/i.test(userPrompt);
-
 const getElectricalContext = async (userPrompt: string) => {
-  // Quando há anexo de áudio, ativamos sempre a base elétrica e de esquemas, pois a pergunta
-  // está dentro do áudio gravado e o técnico pode falar sobre CLP, contatora, agitador ou bornes.
-  if (needsElectricalContext(userPrompt) || hasAudioAttachmentInPrompt(userPrompt)) {
+  if (needsElectricalContext(userPrompt)) {
     // Carrega as bases apenas se necessário (Lazy Loading) com cache
     if (!cachedElectricalData) {
       const { ELECTRICAL_DATABASE } = await import("../data/electrical_data");
@@ -321,40 +316,23 @@ const getAttachmentContextInstruction = (
 ) => {
   if (!userPrompt.includes(ATTACHMENT_ANALYSIS_MARKER)) return "";
 
-  const audioProtocol = hasAudioAttachmentInPrompt(userPrompt)
-    ? `
-
-[PROTOCOLO DE ESCUTA E INTERPRETAÇÃO DE ÁUDIO DE CAMPO - PRIORIDADE MÁXIMA]
-- O técnico gravou um áudio no cliente (pode haver barulho de compressor, ordenha ou vento ao fundo).
-- Ouça atentamente do primeiro ao último segundo. Extraia todos os dados falados pelo técnico (capacidade do tanque em litros, tensão 220V/380V, fluido R-22/R-404A/R-407C, pressões de sucção/descarga em PSI ou libras, temperaturas, superaquecimento, sub-resfriamento e sintomas elétricos/frigoríficos).
-- DICIONÁRIO FONÉTICO DE CAMPO (corrija variações de pronúncia):
-  * "erre 404" / "quatrocentos e quatro" -> R-404A | "erre 22" -> R-22 | "erre 407" -> R-407C
-  * "c l p" / "panasonic" -> CLP Panasonic | "i h m" -> IHM | "full gauge" / "mt50" -> Full Gauge MT-50 | "ageon" -> Ageon
-  * "a um a dois" / "a1 a2" -> bornes A1/A2 da bobina da contatora
-  * "erre ele 6" / "rl meia" -> relé RL6 | "erre ele 18" -> relé RL18 | "erre ele 16" -> relé RL16 | "erre ele 1" -> relé de nível RL1 (bomba CIP)
-  * "saída ipsilon e" / "saída ye" -> saída YE do CLP (agitador) | "saída yc" -> saída YC do CLP (compressor)
-  * "dê eme" / "disjuntor motor" -> disjuntor-motor (DM) | "erre efe efe" -> relé falta de fase (RFF)
-  * "vê e tê" / "tê xis vê" -> válvula de expansão (escreva sempre por extenso)
-- Responda conectando diretamente ao que o técnico disse no áudio, sem respostas genéricas.`
-    : "";
-
   if (mode === 'REF') {
     return `
 
 [LEITURA TÉCNICA DE ANEXOS - REFRIGERAÇÃO]
 O técnico enviou anexo(s) como evidência de campo. Não trate isso como pergunta vaga.
-Antes de diagnosticar, extraia sinais frigoríficos concretos do anexo (áudio ou imagem): modelo do equipamento, fluido, pressões, manifold, visor de líquido, condensador, ventilador, evaporador, gelo, sucção, linha de líquido, óleo, sujeira, vazamento, placa do compressor e temperatura informada.
-Se o anexo não permitir leitura/escuta confiável, diga isso objetivamente.
-Mesmo na primeira resposta, use a evidência do anexo para formular uma hipótese inicial técnica precisa.${audioProtocol}`;
+Antes de diagnosticar, extraia sinais frigoríficos concretos do anexo: modelo do equipamento, fluido, pressões, manifold, visor de líquido, condensador, ventilador, evaporador, gelo, sucção, linha de líquido, óleo, sujeira, vazamento, placa do compressor e temperatura exibida.
+Se a imagem não permitir leitura confiável, diga isso objetivamente e peça a foto exata que falta.
+Mesmo na primeira resposta, use a evidência visual para formular uma hipótese inicial técnica, mantendo a resposta curta.`;
   }
 
   return `
 
 [LEITURA TÉCNICA DE ANEXOS - REGRA OBRIGATÓRIA]
 O técnico enviou anexo(s) como evidência de campo. Não trate isso como pergunta vaga.
-Antes de diagnosticar, extraia sinais concretos do anexo (áudio ou imagem): display/IHM, alarme, placa, modelo, tensão, borneira, painel, CLP, controlador, contatora, disjuntor-motor, pressostato, sensor, compressor, condensador, evaporador, gelo, sujeira, vazamento, oxidação, som mecânico/elétrico ou relato falado.
-Se o anexo não permitir leitura/escuta confiável, diga isso objetivamente.
-Mesmo na primeira resposta, use a evidência do anexo para formular uma hipótese inicial técnica precisa.${audioProtocol}`;
+Antes de diagnosticar, extraia sinais concretos do anexo: display/IHM, alarme, placa, modelo, tensão, borneira, painel, CLP, controlador, contatora, disjuntor-motor, pressostato, sensor, compressor, condensador, evaporador, gelo, sujeira, vazamento, oxidação ou ligação irregular.
+Se a imagem não permitir leitura confiável, diga isso objetivamente e peça a foto exata que falta.
+Mesmo na primeira resposta, use a evidência visual para formular uma hipótese inicial técnica, mantendo a resposta curta.`;
 };
 
 const getSymptomSpecificInstruction = (
@@ -424,15 +402,15 @@ const getSymptomSpecificInstruction = (
   return lines.length ? `\n\n${lines.join('\n')}` : "";
 };
 
-const getSupportConfig = (systemInstruction: string, modelName: string, _isFirstReply: boolean, _hasAudio = false) => {
+const getSupportConfig = (systemInstruction: string, modelName: string, isFirstReply: boolean) => {
   const baseConfig: Record<string, any> = {
     systemInstruction,
     temperature: 0.2,
   };
 
-  if (modelName.startsWith("gemini-3") || modelName.startsWith("gemini-4")) {
+  if (modelName.startsWith("gemini-3")) {
     baseConfig.thinkingConfig = {
-      thinkingLevel: "medium",
+      thinkingLevel: isFirstReply ? "low" : "medium",
     };
   }
 
@@ -526,7 +504,7 @@ const getFullSystemInstruction = async (
     : "";
 
   const faqContext = includeExtendedKnowledge
-    ? `\n\n[PACOTE DE CONHECIMENTO DE REFERÊNCIA]\nO conteúdo abaixo são casos frequentes e diagnósticos recomendados pela engenharia FrioTech. Use-os como base de conhecimento e inspiração para suas análises, mas sinta-se livre para adaptar o diagnóstico conforme a situação específica relatada pelo técnico. Não trate como regras rígidas, mas como um guia de experiência acumulada.\n${faqDatabase}`
+    ? `\n\n[PACOTE DE CONHECIMENTO DE REFERÊNCIA]\nO conteúdo abaixo são casos frequentes e diagnósticos recomendados pela Ordemilk. Use-os como base de conhecimento e inspiração para suas análises, mas sinta-se livre para adaptar o diagnóstico conforme a situação específica relatada pelo técnico. Não trate como regras rígidas, mas como um guia de experiência acumulada.\n${faqDatabase}`
     : "";
 
   const structuredKnowledge = includeExtendedKnowledge
@@ -642,10 +620,10 @@ export const generateChatResponseStream = async (
     enforceFirstReplyContract(text, isFirstReply),
     requiredOpening
   );
-  // Modo Maxima Inteligencia (V94): usa o modelo Pro topo de linha (SUPPORT_PRIMARY_MODEL)
-  // desde a 1a resposta, com fallback automatico para SUPPORT_FALLBACK_MODEL (gemini-3.8-flash).
-  const primaryModel = SUPPORT_PRIMARY_MODEL;
-  const fallbackModel = SUPPORT_FALLBACK_MODEL;
+  // 1a resposta no modelo rapido (3 Flash) para dar retorno imediato ao tecnico em campo;
+  // continuacao no modelo profundo (3.1 Pro). Fallback usa sempre o outro dos dois.
+  const primaryModel = isFirstReply ? DEFAULT_TEXT_MODEL : SUPPORT_PRIMARY_MODEL;
+  const fallbackModel = isFirstReply ? SUPPORT_PRIMARY_MODEL : SUPPORT_FALLBACK_MODEL;
 
   const runStream = async (modelName: string): Promise<string> => {
     const apiKey = ENV.GEMINI_API_KEY;
@@ -657,15 +635,16 @@ export const generateChatResponseStream = async (
       .map(h => h.parts.map(p => p.text).filter(Boolean).join(' '))
       .join(' ');
 
-    // Base completa (FAQ + 4 camadas + esquemas) ativa desde a 1a resposta para máxima precisão técnica
-    const hasAudioInCurrentTurn = hasAudioAttachmentInPrompt(latestUserText);
-    const includeExtendedKnowledge = true;
+    // Economia de tokens: na 1a resposta (curta: hipotese + 2 perguntas + acao) NAO enviamos a base
+    // extensa (FAQ ~7.8k + base 4 camadas ~3.2k). A persona, o contexto tecnico integrado, os brain packs
+    // e a analise local deterministica continuam indo. A base completa entra na continuacao, onde e usada.
+    const includeExtendedKnowledge = !isFirstReply;
     const systemInstruction = await getFullSystemInstruction("DIAGNOSTIC", fullConversationText, mode, diagnosticContext, includeExtendedKnowledge, isFirstReply);
 
     const responseStream = await ai.models.generateContentStream({
       model: modelName,
       contents,
-      config: getSupportConfig(systemInstruction, modelName, isFirstReply, hasAudioInCurrentTurn)
+      config: getSupportConfig(systemInstruction, modelName, isFirstReply)
     });
 
     let fullText = "";

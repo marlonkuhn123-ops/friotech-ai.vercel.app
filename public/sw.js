@@ -1,12 +1,10 @@
-const CACHE_NAME = 'friotech-ai-v96';
+const CACHE_NAME = 'ordemilk-tech-v86';
 const ASSETS = [
     '/',
     '/index.html',
     '/index.js',
     '/manifest.json',
-    '/icon.svg',
-    '/icon-192.png',
-    '/icon-512.png'
+    '/icon.svg'
 ];
 
 self.addEventListener('install', (event) => {

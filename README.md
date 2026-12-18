@@ -1,6 +1,6 @@
-# FrioTech / Agente AI ❄
+# Ordemilk Tech Assist
 
-App técnico mobile-first da FrioTech AI para suporte de campo, cálculos, dimensionamento, relatórios e consulta de dados técnicos.
+App tecnico mobile-first da Ordemilk para suporte de campo, calculos, dimensionamento, relatorios e consulta de dados tecnicos.
 
 ## Fonte da verdade
 
