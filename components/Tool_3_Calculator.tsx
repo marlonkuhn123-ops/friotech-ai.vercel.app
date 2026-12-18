@@ -110,7 +110,7 @@ export const Tool_Calculator: React.FC = () => {
                 sc: scAudit.ready && scAudit.resultKelvin !== null ? scAudit.resultKelvin.toFixed(1) : '',
                 updatedAt: Date.now()
             };
-            sessionStorage.setItem('friotech_last_calc', JSON.stringify(payload));
+            sessionStorage.setItem('ordemilk_last_calc', JSON.stringify(payload));
         } catch {
             // ignore storage errors
         }

@@ -5,23 +5,15 @@ require('dotenv').config();
 
 const isProduction = process.env.NODE_ENV === 'production';
 
-// ✅ Pega a chave de API de múltiplas fontes possíveis
-const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY || '';
-
-if (apiKey) {
-  console.log('✅ CHAVE DE API DETECTADA DURANTE O BUILD (Ocultada por segurança)');
-} else {
-  console.log('❌ ALERTA: NENHUMA CHAVE DE API ENCONTRADA DURANTE O BUILD!');
-}
+// A chave GEMINI_API_KEY fica exclusivamente no servidor (Vercel Function /api/gemini)
+// e NUNCA deve ser embutida no bundle público do navegador.
+console.log('🔒 Build seguro: GEMINI_API_KEY mantida apenas no servidor (/api/gemini).');
 
 const define = {
   'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'production'),
-  'process.env.GEMINI_API_KEY': JSON.stringify(apiKey || '__GEMINI_API_KEY_PLACEHOLDER__'),
-  'process.env.API_KEY': JSON.stringify(apiKey || '__GEMINI_API_KEY_PLACEHOLDER__'),
   'process.env.GEMINI_TEXT_MODEL': JSON.stringify(process.env.GEMINI_TEXT_MODEL || ''),
   'process.env.GEMINI_SUPPORT_MODEL': JSON.stringify(process.env.GEMINI_SUPPORT_MODEL || ''),
   'process.env.GEMINI_SUPPORT_FALLBACK_MODEL': JSON.stringify(process.env.GEMINI_SUPPORT_FALLBACK_MODEL || ''),
-  'GEMINI_API_KEY': JSON.stringify(apiKey || '__GEMINI_API_KEY_PLACEHOLDER__'),
 };
 
 const buildOptions = {

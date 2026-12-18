@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ordemilk-tech-v86-om-official-1';
+const CACHE_NAME = 'ordemilk-tech-v86-om-official-2';
 const ASSETS = [
     '/',
     '/index.html',
@@ -30,7 +30,7 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-    if (event.request.method !== 'GET' || event.request.url.includes('generativelanguage.googleapis.com')) {
+    if (event.request.method !== 'GET' || event.request.url.includes('/api/') || event.request.url.includes('generativelanguage.googleapis.com')) {
         return;
     }
 

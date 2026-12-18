@@ -9,14 +9,14 @@
 
 | Campo | Valor |
 |-------|-------|
-| **Data** | 2026-11-24 |
-| **Versao em producao** | **V96** (publicada em 2026-11-24 na conta pessoal `marlonkuhn123@gmail.com` / projeto `friotech-ai`, deploy `dpl_9SisJc8SH1wCAmcgmKksR3kiKMev`) |
-| **Commit publicado** | V96 (`c02ad37`: icone HD `❄AI`, `gemini-4-argon`, Erros offline + 1 toque, Laudos com WhatsApp/PDF timbrado/puxar da calculadora, Esquemas Eletricos PDF no Suporte e Catalogo, selos V96) |
-| **Endereco** | https://friotech-ai.vercel.app (exclusivo; projeto renomeado para `friotech-ai` na conta `marlonkuhn123@gmail.com`) |
-| **Repositorio / branch** | `marlonkuhn123-ops/friotech-ai.vercel.app` / `main` |
-| **Autoteste interno** | **59/59** na V96 (59 na V95) (botao de status dentro do app) |
-| **Verificacao em producao** | V96 + icone HD `❄AI` (`icon-512.png?v=96`) + `gemini-4-argon` verificados ao vivo em `https://friotech-ai.vercel.app` |
-| **Pendencias abertas** | Opcional: conectar GitHub no painel Vercel da conta `marlonkuhn123@gmail.com` (projeto `friotech-ai`) para deploy automatico no push |
+| **Data** | 2026-12-18 |
+| **Versao em producao** | **Ordemilk Tech V86** (blindagem `/api/gemini` + correcoes de auditoria em 2026-12-18) |
+| **Commit publicado** | Ordemilk Tech V86 (`om2026`, icone `❄OM` 512x512, cruzamento `Sup.Aque + Sub.Res`, backend seguro `/api/gemini`, fallback 403/local, motor `Sup.Aque`/`Sub.Res`) |
+| **Endereco** | https://friotech-ai.vercel.app (conta `marlonkuhn123@gmail.com` / projeto `ordemilk-app`) e https://ordemilk.vercel.app (GitHub `marlonkuhn123-ops/marlon-ordemilk-app`) |
+| **Repositorio / branch** | `marlonkuhn123-ops/marlon-ordemilk-app` / `main` |
+| **Autoteste interno** | **61/61** (59 base + 2 novos testes `Sup.Aque`/`Sub.Res` da Calculadora) |
+| **Verificacao em producao** | Em validacao ao vivo apos deploy seguro `/api/gemini` |
+| **Pendencias abertas** | Conferir se ambos os dominios (`friotech-ai.vercel.app` e `ordemilk.vercel.app`) estao com a nova `GEMINI_API_KEY` |
 | **Pode editar o app agora?** | Somente com autorizacao explicita do USER |
 
 **Ultima atualizacao (o que mudou na V96) - ERROS OFFLINE, LAUDOS WHATSAPP/PDF E VISUALIZADOR DE ESQUEMAS ELETRICOS (PDF):**
@@ -3232,3 +3232,14 @@ A V83 foi publicada sem autorização explícita do USER. A última autorizaçã
 - **Autorizacao direta do USER:** "pode ser essa", aprovando a arte gerada para o icone.
 - **Intencao registrada:** instalar a arte aprovada em PNG 192x192 e 512x512 para PWA, favicon e atalhos de celular/computador.
 - **Pode editar o app agora?** SIM.
+
+## 2026-12-18 - GEMINI - BLINDAGEM /api/gemini E CORRECOES DA AUDITORIA V86
+
+- **Autorizacao direta do USER:** "sim", apos auditoria completa ao vivo detectar `403 PERMISSION_DENIED` na chave antiga e regressoes pos-restauracao V86.
+- **Alteracoes executadas (mantendo marca Ordemilk, senha `om2026`, icone `❄OM` e persona intacta):**
+  1. Criada Vercel Function segura `api/gemini.ts` (Node.js Web API, suporte a streaming SSE e JSON) + ajuste de rewrite em `vercel.json` (`/((?!api/).*)`) + remocao total de `GEMINI_API_KEY` do bundle `dist/index.js` (`esbuild.config.js` e `config/env.ts`). Bundle cliente caiu de 801 KB para 552 KB sem `@google/genai` e sem chave exposta.
+  2. `services/geminiService.ts`: chamadas migradas para `/api/gemini`; tratamento explicito de `403 PERMISSION_DENIED` no `handleApiError` e `isModelAvailabilityError`; fallback de modelo tambem em `generateTechResponse`; carregamento automatico da base eletrica quando ha anexo de audio.
+  3. `services/supportDiagnosticEngine.ts` + `services/testSuite.ts`: adicionados extratores para `Sup.Aque` e `Sub.Res` (formato enviado pela Calculadora) com 2 novos testes (total 61/61).
+  4. `components/Tool_1_Assistant.tsx`: corrigido `isDiagnosticHeading` (comparacao sem acentos), fallback local de emergencia em erro `403`, e visibilidade do botao `X` de remover anexos no celular (touch).
+  5. `public/icon-512.png` redimensionado de `1254x1254` (1,86 MB) para `512x512` real (~542 KB); `manifest.json` com `purpose` separado (`any` / `maskable`); `sw.js` ignorando `/api/` e cache `ordemilk-tech-v86-om-official-2`; `Tool_3_Calculator.tsx` usando `ordemilk_last_calc`; `.vercel/project.json` alinhado para `ordemilk-app`.
+- **Pode editar o app agora?** SIM (aguardando verificacao ao vivo pos-deploy).

@@ -721,5 +721,20 @@ export const runSystemDiagnostics = () => {
         assert(baixo.includes("desligue"), "Com risco de golpe de líquido, a conduta deveria mandar desligar.");
     });
 
+    test("Suporte: deve interpretar Sup.Aque e Sub.Res no formato enviado pela Calculadora", () => {
+        const handoff = "Fluido R-404A, sucção 25 PSIG, Sup.Aque = 14.0°C - (-22.6°C) = 36.6K (ALTO), descarga 280 PSIG, Sub.Res = 44.4°C - 42.0°C = 2.4K (BAIXO). Qual o diagnóstico e próximo teste?";
+        const analysis = analyzeSupportCase(handoff, "REF", { refrigerant: "R-404A" });
+        assert(analysis.shSc?.shKelvin === 36.6, `Sup.Aque da calculadora não foi lido. Recebido: ${analysis.shSc?.shKelvin}`);
+        assert(analysis.shSc?.scKelvin === 2.4, `Sub.Res da calculadora não foi lido. Recebido: ${analysis.shSc?.scKelvin}`);
+        assert(analysis.shSc?.pattern === "SH alto + SC baixo", `Padrão incorreto para Sup.Aque/Sub.Res. Recebido: ${analysis.shSc?.pattern}`);
+    });
+
+    test("Suporte: deve interpretar Sup.Aque e Sub.Res diretos (ex: Sup.Aque 18K e Sub.Res 2K)", () => {
+        const analysis = analyzeSupportCase("R-404A com Sup.Aque 18K e Sub.Res 2K", "REF", { refrigerant: "R-404A" });
+        assert(analysis.shSc?.shKelvin === 18, `Sup.Aque direto não lido. Recebido: ${analysis.shSc?.shKelvin}`);
+        assert(analysis.shSc?.scKelvin === 2, `Sub.Res direto não lido. Recebido: ${analysis.shSc?.scKelvin}`);
+        assert(analysis.shSc?.pattern === "SH alto + SC baixo", `Padrão direto incorreto. Recebido: ${analysis.shSc?.pattern}`);
+    });
+
     return report;
 };

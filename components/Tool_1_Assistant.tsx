@@ -323,11 +323,11 @@ const isDiagnosticHeading = (value: string) => {
         .replace(/[\u0300-\u036f]/g, '');
 
     return [
-        'hipótese inicial',
+        'hipotese inicial',
         'preciso confirmar',
         'faca agora',
-        'ação segura',
-        'verificação inicial',
+        'acao segura',
+        'verificacao inicial',
         'causa raiz',
         'anexos',
         'leitura da imagem',
@@ -1030,7 +1030,7 @@ export const Tool_Assistant: React.FC = () => {
 
             const errorMessage = error?.message || 'FALHA DE CONEXÃO. Tente novamente.';
             const browserOffline = typeof navigator !== 'undefined' && !navigator.onLine;
-            const shouldUseLocalFallback = browserOffline || /503|429|quota|limite|conex|fetch|network|timeout|support_stream_timeout|socket|indispon|unavailable|empty_support_response/i.test(errorMessage.toLowerCase());
+            const shouldUseLocalFallback = browserOffline || /503|429|403|permiss|chave|quota|limite|conex|fetch|network|timeout|support_stream_timeout|socket|indispon|unavailable|empty_support_response/i.test(errorMessage.toLowerCase());
 
             if (shouldUseLocalFallback) {
                 applyLocalFallback(modelMessageId, localPrompt, attachmentCount);
@@ -1340,7 +1340,7 @@ export const Tool_Assistant: React.FC = () => {
                                         <span className="text-[10px] text-white/70 px-2 text-center truncate w-full">{file.name || 'Áudio'}</span>
                                     </div>
                                 )}
-                                <button onClick={() => removeSelectedFile(file.id)} className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 text-white opacity-0 group-hover:opacity-100 transition-opacity" aria-label={`Remover ${file.name || 'anexo'}`}>
+                                <button onClick={() => removeSelectedFile(file.id)} className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 text-white opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-center" aria-label={`Remover ${file.name || 'anexo'}`}>
                                     <i className="fa-solid fa-xmark text-[10px]"></i>
                                 </button>
                             </div>

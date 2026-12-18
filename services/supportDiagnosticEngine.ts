@@ -142,20 +142,24 @@ const readMeasurement = (text: string, patterns: RegExp[]) => {
 
 const readShKelvin = (text: string) =>
     readMeasurement(text, [
-        /\bsh\b(?:(?!\bsc\b|\bsub\s*-?\s*resfriamento\b|\bsubresfriamento\b)[^\n])*?=\s*(?:(?!\bsc\b|\bsub\s*-?\s*resfriamento\b|\bsubresfriamento\b)[^\n])*?=\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*k\b/i,
-        /\bsuper\s*aquecimento\b(?:(?!\bsc\b|\bsub\s*-?\s*resfriamento\b|\bsubresfriamento\b)[^\n])*?=\s*(?:(?!\bsc\b|\bsub\s*-?\s*resfriamento\b|\bsubresfriamento\b)[^\n])*?=\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*k\b/i,
-        /\bsuperaquecimento\b(?:(?!\bsc\b|\bsub\s*-?\s*resfriamento\b|\bsubresfriamento\b)[^\n])*?=\s*(?:(?!\bsc\b|\bsub\s*-?\s*resfriamento\b|\bsubresfriamento\b)[^\n])*?=\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*k\b/i,
+        /\bsh\b(?:(?!\bsc\b|\bsub\.?\s*res\b|\bsub\s*-?\s*resfriamento\b|\bsubresfriamento\b)[^\n])*?=\s*(?:(?!\bsc\b|\bsub\.?\s*res\b|\bsub\s*-?\s*resfriamento\b|\bsubresfriamento\b)[^\n])*?=\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*k\b/i,
+        /\bsup\.?\s*aque\b(?:(?!\bsc\b|\bsub\.?\s*res\b|\bsub\s*-?\s*resfriamento\b|\bsubresfriamento\b)[^\n])*?=\s*(?:(?!\bsc\b|\bsub\.?\s*res\b|\bsub\s*-?\s*resfriamento\b|\bsubresfriamento\b)[^\n])*?=\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*k\b/i,
+        /\bsuper\s*aquecimento\b(?:(?!\bsc\b|\bsub\.?\s*res\b|\bsub\s*-?\s*resfriamento\b|\bsubresfriamento\b)[^\n])*?=\s*(?:(?!\bsc\b|\bsub\.?\s*res\b|\bsub\s*-?\s*resfriamento\b|\bsubresfriamento\b)[^\n])*?=\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*k\b/i,
+        /\bsuperaquecimento\b(?:(?!\bsc\b|\bsub\.?\s*res\b|\bsub\s*-?\s*resfriamento\b|\bsubresfriamento\b)[^\n])*?=\s*(?:(?!\bsc\b|\bsub\.?\s*res\b|\bsub\s*-?\s*resfriamento\b|\bsubresfriamento\b)[^\n])*?=\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*k\b/i,
         /\bsh\s*(?:=|:|-|de|em|com|esta|ta)?\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*(?:k|kelvin)?\b/i,
+        /\bsup\.?\s*aque\s*(?:=|:|-|de|em|com|esta|ta)?\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*(?:k|kelvin)?\b/i,
         /\bsuper\s*aquecimento\s*(?:=|:|-|de|em|com|esta)?\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*(?:k|kelvin)?\b/i,
         /\bsuperaquecimento\s*(?:=|:|-|de|em|com|esta)?\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*(?:k|kelvin)?\b/i
     ]);
 
 const readScKelvin = (text: string) =>
     readMeasurement(text, [
-        /\bsc\b(?:(?!\bsh\b|\bsuper\s*aquecimento\b|\bsuperaquecimento\b)[^\n])*?=\s*(?:(?!\bsh\b|\bsuper\s*aquecimento\b|\bsuperaquecimento\b)[^\n])*?=\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*k\b/i,
-        /\bsub\s*-?\s*resfriamento\b(?:(?!\bsh\b|\bsuper\s*aquecimento\b|\bsuperaquecimento\b)[^\n])*?=\s*(?:(?!\bsh\b|\bsuper\s*aquecimento\b|\bsuperaquecimento\b)[^\n])*?=\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*k\b/i,
-        /\bsubresfriamento\b(?:(?!\bsh\b|\bsuper\s*aquecimento\b|\bsuperaquecimento\b)[^\n])*?=\s*(?:(?!\bsh\b|\bsuper\s*aquecimento\b|\bsuperaquecimento\b)[^\n])*?=\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*k\b/i,
+        /\bsc\b(?:(?!\bsh\b|\bsup\.?\s*aque\b|\bsuper\s*aquecimento\b|\bsuperaquecimento\b)[^\n])*?=\s*(?:(?!\bsh\b|\bsup\.?\s*aque\b|\bsuper\s*aquecimento\b|\bsuperaquecimento\b)[^\n])*?=\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*k\b/i,
+        /\bsub\.?\s*res\b(?:(?!\bsh\b|\bsup\.?\s*aque\b|\bsuper\s*aquecimento\b|\bsuperaquecimento\b)[^\n])*?=\s*(?:(?!\bsh\b|\bsup\.?\s*aque\b|\bsuper\s*aquecimento\b|\bsuperaquecimento\b)[^\n])*?=\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*k\b/i,
+        /\bsub\s*-?\s*resfriamento\b(?:(?!\bsh\b|\bsup\.?\s*aque\b|\bsuper\s*aquecimento\b|\bsuperaquecimento\b)[^\n])*?=\s*(?:(?!\bsh\b|\bsup\.?\s*aque\b|\bsuper\s*aquecimento\b|\bsuperaquecimento\b)[^\n])*?=\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*k\b/i,
+        /\bsubresfriamento\b(?:(?!\bsh\b|\bsup\.?\s*aque\b|\bsuper\s*aquecimento\b|\bsuperaquecimento\b)[^\n])*?=\s*(?:(?!\bsh\b|\bsup\.?\s*aque\b|\bsuper\s*aquecimento\b|\bsuperaquecimento\b)[^\n])*?=\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*k\b/i,
         /\bsc\s*(?:=|:|-|de|em|com|esta|ta)?\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*(?:k|kelvin)?\b/i,
+        /\bsub\.?\s*res\s*(?:=|:|-|de|em|com|esta|ta)?\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*(?:k|kelvin)?\b/i,
         /\bsub\s*-?\s*resfriamento\s*(?:=|:|-|de|em|com|esta)?\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*(?:k|kelvin)?\b/i,
         /\bsubresfriamento\s*(?:=|:|-|de|em|com|esta)?\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*(?:k|kelvin)?\b/i
     ]);

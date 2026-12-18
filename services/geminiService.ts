@@ -1,4 +1,3 @@
-import { GoogleGenAI } from "@google/genai";
 import { SYSTEM_PROMPT_BASE, TOOL_PROMPTS, TECHNICAL_CONTEXT, EXTERNAL_MANUALS } from "../constants";
 import { knowledgeService } from "./knowledgeService";
 import { FAQ_DATABASE } from "../data/faq_data";
@@ -17,6 +16,7 @@ import { normalizeSupportFieldTerminology } from "./localSupportService";
 const DEFAULT_TEXT_MODEL = ENV.GEMINI_TEXT_MODEL;
 const SUPPORT_PRIMARY_MODEL = ENV.GEMINI_SUPPORT_MODEL;
 const SUPPORT_FALLBACK_MODEL = ENV.GEMINI_SUPPORT_FALLBACK_MODEL;
+const GEMINI_PROXY_URL = ENV.GEMINI_PROXY_URL;
 const ATTACHMENT_ANALYSIS_MARKER = "[ANEXO_TÉCNICO_ORDEMILK]";
 const EMPTY_RESPONSE_ERROR = "EMPTY_SUPPORT_RESPONSE";
 
@@ -103,6 +103,11 @@ const handleApiError = (error: any) => {
     return "💳 IA TEMPORARIAMENTE INDISPONÍVEL: créditos da API esgotados. Avise a engenharia Ordemilk. Posso responder pelo modo de consulta local enquanto isso.";
   }
 
+  // Permissao negada / chave invalida / API desabilitada
+  if (msg.includes("403") || lower.includes("permission_denied") || lower.includes("permission denied") || lower.includes("access_denied") || lower.includes("api_key_invalid") || lower.includes("api key not valid")) {
+    return "🔑 IA SEM PERMISSÃO NA API (403): verifique a chave ou permissão no Google AI Studio. Enquanto isso, uso o modo de consulta local.";
+  }
+
   // Limite de uso momentaneo / cota
   if (msg.includes("429") || lower.includes("quota") || lower.includes("resource_exhausted") || lower.includes("rate limit")) {
     return "⏳ SISTEMA OCUPADO: muitas consultas agora. Aguarde cerca de 1 minuto e toque em Repetir.";
@@ -148,7 +153,8 @@ export const needsElectricalContext = (userPrompt: string) => {
 };
 
 const getElectricalContext = async (userPrompt: string) => {
-  if (needsElectricalContext(userPrompt)) {
+  const hasAudioAttachment = userPrompt.includes(ATTACHMENT_ANALYSIS_MARKER) && /\baudio\b|\báudio\b/i.test(userPrompt);
+  if (needsElectricalContext(userPrompt) || hasAudioAttachment) {
     // Carrega as bases apenas se necessário (Lazy Loading) com cache
     if (!cachedElectricalData) {
       const { ELECTRICAL_DATABASE } = await import("../data/electrical_data");
@@ -166,15 +172,113 @@ const getElectricalContext = async (userPrompt: string) => {
 const isModelAvailabilityError = (error: any) => {
   const message = String(error?.message || "").toLowerCase();
   return (
-    message.includes("model") &&
+    message.includes("403") ||
+    message.includes("404") ||
+    message.includes("permission_denied") ||
+    message.includes("permission denied") ||
+    message.includes("access_denied") ||
+    message.includes("not found") ||
+    message.includes("not supported") ||
     (
-      message.includes("not found") ||
-      message.includes("not supported") ||
-      message.includes("permission") ||
-      message.includes("access") ||
-      message.includes("unavailable")
+      message.includes("model") &&
+      (
+        message.includes("permission") ||
+        message.includes("access") ||
+        message.includes("unavailable")
+      )
     )
   );
+};
+
+const postGeminiGenerate = async (payload: {
+  model: string;
+  contents: any;
+  config?: Record<string, any>;
+}): Promise<{ text: string; model?: string }> => {
+  const response = await fetch(GEMINI_PROXY_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...payload, stream: false })
+  });
+
+  const raw = await response.text();
+  let parsed: any = null;
+  try {
+    parsed = raw ? JSON.parse(raw) : null;
+  } catch {
+    parsed = null;
+  }
+
+  if (!response.ok) {
+    const errMsg = parsed?.error?.message || raw || `HTTP ${response.status}`;
+    throw new Error(`HTTP ${response.status}: ${errMsg}`);
+  }
+
+  return { text: parsed?.text || "", model: parsed?.model };
+};
+
+const postGeminiStream = async (
+  payload: {
+    model: string;
+    contents: any;
+    config?: Record<string, any>;
+  },
+  onDelta: (chunkText: string, chunkSources: { title: string; uri: string }[]) => void
+): Promise<void> => {
+  const response = await fetch(GEMINI_PROXY_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...payload, stream: true })
+  });
+
+  if (!response.ok) {
+    const raw = await response.text();
+    let parsed: any = null;
+    try {
+      parsed = raw ? JSON.parse(raw) : null;
+    } catch {
+      parsed = null;
+    }
+    const errMsg = parsed?.error?.message || raw || `HTTP ${response.status}`;
+    throw new Error(`HTTP ${response.status}: ${errMsg}`);
+  }
+
+  if (!response.body) {
+    throw new Error("EMPTY_STREAM_BODY");
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  const processLine = (line: string) => {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("data:")) return;
+    const jsonPart = trimmed.slice(5).trim();
+    if (!jsonPart) return;
+    const evt = JSON.parse(jsonPart);
+    if (evt?.error) {
+      throw new Error(`HTTP ${evt.error.code || 500}: ${evt.error.message || "Stream error"}`);
+    }
+    if (evt?.text || (Array.isArray(evt?.sources) && evt.sources.length > 0)) {
+      onDelta(evt.text || "", Array.isArray(evt.sources) ? evt.sources : []);
+    }
+  };
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+    for (const line of lines) {
+      processLine(line);
+    }
+  }
+
+  if (buffer.trim()) {
+    processLine(buffer);
+  }
 };
 
 const isRetryableStreamError = (error: any) => {
@@ -566,31 +670,43 @@ export const generateTechResponse = async (
   toolType: keyof typeof TOOL_PROMPTS | "ASSISTANT",
   retries = 2
 ): Promise<string> => {
-  const apiKey = ENV.GEMINI_API_KEY;
-  const ai = new GoogleGenAI({ apiKey });
-
   // A calculadora (CALC) ja envia o calculo local FECHADO no prompt; a IA so interpreta. Nao precisa da
   // base extensa (FAQ + base 4 camadas, ~11k tokens): economiza custo e responde bem mais rapido.
   // As demais ferramentas seguem com o conhecimento completo.
   const includeExtendedKnowledge = toolType !== "CALC";
+  const systemInstruction = await getFullSystemInstruction(toolType, userPrompt, 'AUTO', {}, includeExtendedKnowledge);
 
-  try {
-    const systemInstruction = await getFullSystemInstruction(toolType, userPrompt, 'AUTO', {}, includeExtendedKnowledge);
+  const runModel = async (modelName: string) => {
     const config: Record<string, any> = { systemInstruction, temperature: 0.1 };
-    if (DEFAULT_TEXT_MODEL.startsWith("gemini-3")) {
+    if (modelName.startsWith("gemini-3")) {
       config.thinkingConfig = { thinkingLevel: "low" };
     }
 
     // Timeout: sem isso, se a API demorar ou travar, a tela fica em "Sincronizando..." para sempre.
     const response = await Promise.race([
-      ai.models.generateContent({ model: DEFAULT_TEXT_MODEL, contents: userPrompt, config }),
+      postGeminiGenerate({ model: modelName, contents: userPrompt, config }),
       new Promise<never>((_, reject) =>
         setTimeout(() => reject(new Error("TECH_RESPONSE_TIMEOUT")), TECH_RESPONSE_TIMEOUT_MS)
       ),
     ]);
 
     return response.text || "";
+  };
+
+  try {
+    return await runModel(DEFAULT_TEXT_MODEL);
   } catch (error: any) {
+    if (
+      SUPPORT_FALLBACK_MODEL !== DEFAULT_TEXT_MODEL &&
+      (isModelAvailabilityError(error) || isQuotaError(error))
+    ) {
+      console.warn(`Modelo ${DEFAULT_TEXT_MODEL} indisponível na ferramenta ${toolType}. Recuando para ${SUPPORT_FALLBACK_MODEL}.`);
+      try {
+        return await runModel(SUPPORT_FALLBACK_MODEL);
+      } catch (fallbackError: any) {
+        throw new Error(handleApiError(fallbackError));
+      }
+    }
     if (retries > 0 && error?.message?.includes("503")) {
       console.warn(`Erro 503 detectado. Tentando novamente em 2s... (${retries} tentativas restantes)`);
       await new Promise(resolve => setTimeout(resolve, 2000));
@@ -626,9 +742,6 @@ export const generateChatResponseStream = async (
   const fallbackModel = isFirstReply ? SUPPORT_PRIMARY_MODEL : SUPPORT_FALLBACK_MODEL;
 
   const runStream = async (modelName: string): Promise<string> => {
-    const apiKey = ENV.GEMINI_API_KEY;
-    const ai = new GoogleGenAI({ apiKey });
-
     const contents = history;
 
     const fullConversationText = history
@@ -641,28 +754,23 @@ export const generateChatResponseStream = async (
     const includeExtendedKnowledge = !isFirstReply;
     const systemInstruction = await getFullSystemInstruction("DIAGNOSTIC", fullConversationText, mode, diagnosticContext, includeExtendedKnowledge, isFirstReply);
 
-    const responseStream = await ai.models.generateContentStream({
-      model: modelName,
-      contents,
-      config: getSupportConfig(systemInstruction, modelName, isFirstReply)
-    });
-
     let fullText = "";
     let sources: { title: string; uri: string }[] = [];
 
-    for await (const chunk of responseStream) {
-      const chunkText = chunk.text || "";
-      fullText += chunkText;
-
-      const groundingChunks = chunk.candidates?.[0]?.groundingMetadata?.groundingChunks;
-      if (groundingChunks) {
-        groundingChunks.forEach((c: any) => {
-          if (c.web) sources.push({ title: c.web.title, uri: c.web.uri });
-        });
+    await postGeminiStream(
+      {
+        model: modelName,
+        contents,
+        config: getSupportConfig(systemInstruction, modelName, isFirstReply)
+      },
+      (chunkText, chunkSources) => {
+        fullText += chunkText;
+        if (chunkSources.length > 0) {
+          sources.push(...chunkSources);
+        }
+        if (onChunk) onChunk(renderSupportText(fullText));
       }
-
-      if (onChunk) onChunk(renderSupportText(fullText));
-    }
+    );
 
     const contractedText = renderSupportText(fullText);
     const finalText = ensureElectricalSchematicRoute(contractedText, latestUserText, mode, diagnosticContext);
@@ -701,11 +809,8 @@ export const generateChatResponseStream = async (
 };
 
 export const analyzePlateImage = async (imageBase64: string, retries = 2): Promise<string> => {
-  const apiKey = ENV.GEMINI_API_KEY;
-  const ai = new GoogleGenAI({ apiKey });
-
   try {
-    const response = await ai.models.generateContent({
+    const response = await postGeminiGenerate({
       model: DEFAULT_TEXT_MODEL,
       contents: [
         { inlineData: { data: imageBase64, mimeType: 'image/jpeg' } },
